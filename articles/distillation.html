@@ -1,0 +1,52 @@
+<article data-domain="ai-ml" data-area="LLM training" data-summary="How one model learns from another, or from itself.">
+<h1>Distillation</h1>
+<p class="lede">Distillation trains a student model from the output of a teacher model. The more the teacher reveals, the more the student learns from each example.</p>
+
+<h2>Weak and strong forms</h2>
+<ul>
+<li>Weak form: train on text from the teacher.<cite data-item="1"></cite>
+  <ul><li>Why it is common: you can call any model and train on its answers.<cite data-item="1"></cite></li></ul></li>
+<li>Strong form: also use the teacher's probability for every token (from its logits).<cite data-item="1"></cite>
+  <ul><li>Why it is stronger: it carries much more information, so the student needs less text.<cite data-item="1"></cite></li></ul></li>
+<li>Even pre-training is a kind of distillation from human writers.<cite data-item="1"></cite></li>
+</ul>
+
+<h2>Why can a model without logits win?</h2>
+<ul>
+<li>Observation: some open models matched or passed smaller closed models that could use logits.<cite data-item="1"></cite></li>
+<li>⚠ These are hypotheses from the speaker, not results:<cite data-item="1"></cite>
+  <ul><li>The open labs invested more in post-training.</li>
+  <li>The closed lab had one poor post-training run.</li>
+  <li>The mix of real user prompts matters more than the probabilities. Labs that cannot train on user data do not see that mix.</li></ul></li>
+</ul>
+
+<h2>Self-distillation</h2>
+<ul>
+<li>A model can learn from itself only if new signal enters.<cite data-item="1"></cite></li>
+<li>More thinking time: solve a problem at great cost, condense the result and train on it.<cite data-item="1"></cite></li>
+<li>A filter: keep only the attempts that passed, and train on them.<cite data-item="1"></cite></li>
+<li>Privileged information: a copy of the model (the teacher) sees extra facts, such as why a test failed. The student learns from the teacher's probabilities and does not see those facts.<cite data-item="1"></cite></li>
+</ul>
+
+<h2>Is it fair to distil another company's model?</h2>
+<ul>
+<li>For protection: training a large model costs much work and money.<cite data-item="1"></cite></li>
+<li>Against full protection: all models learned from shared public data.<cite data-item="1"></cite></li>
+<li>It is hard to avoid, because public code now contains model output.<cite data-item="1"></cite></li>
+<li>Speaker's view: law and society have not settled this.<cite data-item="1"></cite></li>
+</ul>
+
+<h2>Key terms</h2>
+<dl>
+<dt>Distillation</dt><dd>Training a student model on a teacher model's output.</dd>
+<dt>Logits</dt><dd>The raw scores that become token probabilities.</dd>
+<dt>Self-distillation</dt><dd>Distillation where teacher and student are the same model.</dd>
+<dt>Privileged information</dt><dd>Facts that only the teacher sees during training.</dd>
+</dl>
+
+<h2>What is still missing</h2>
+<ul>
+<li>How much can a provider detect or block distillation?</li>
+<li>How much student quality comes from logits when the prompt mix is equal?</li>
+</ul>
+</article>

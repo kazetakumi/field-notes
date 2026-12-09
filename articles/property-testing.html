@@ -1,0 +1,77 @@
+<article data-domain="software-engineering" data-area="Testing" data-summary="State a rule, and let a tool search for inputs that break it.">
+<h1>Property testing and rules that must always hold</h1>
+<p class="lede">A unit test checks one case that someone thought of. A property test states a rule and generates cases to break it.</p>
+
+<h2>Why are single test cases not enough?</h2>
+<ul>
+<li>Unit tests, end-to-end tests and computer use each cover only the paths that are tried. Test coverage of possible bugs stays unknown.<cite data-item="3"></cite></li>
+<li>You stop when time or tokens run out, and users find the rest.<cite data-item="3"></cite></li>
+<li>Feature combinations grow exponentially.<cite data-item="3"></cite></li>
+<li>Formal verification states rules that must always hold. Agents make it cheap enough for ordinary apps.<cite data-item="3"></cite></li>
+</ul>
+
+<h2>Start with static types</h2>
+<ul>
+<li>A static type system is the simplest formal check.<cite data-item="3"></cite>
+  <ul><li>Example: declare a bank balance as an integer, and you need no test that it returns a string.<cite data-item="3"></cite></li></ul></li>
+<li>Types do not easily express behaviour, such as "save and reload changes nothing".<cite data-item="3"></cite></li>
+</ul>
+
+<h2>How does property testing work?</h2>
+<ul>
+<li>You write a property, or invariant. fast-check generates many inputs (sampling) and checks it.<cite data-item="3"></cite></li>
+<li>Example: a Markdown editor's serializer must survive a round trip. A lone <code>#</code> typed as text came back as a heading. Overlapping bold and italic also failed.<cite data-item="3"></cite></li>
+<li>⚠ After a failure, fast-check reduces the input to a minimal counterexample. This is called shrinking. The source describes it as a search for similar failures.</li>
+<li>⚠ The seed comes from the clock by default, so two runs can differ. The seed from a failure report replays it. The source calls CI runs deterministic enough. (Added by Claude: <a href="https://fast-check.dev/docs/api/interfaces/Parameters/">fast-check parameters</a>)</li>
+<li>The default is 100 runs for each property. The example in the source used 5,000. (Default added by Claude)</li>
+<li>Passing is not proof. A bug can hide past the last sample.<cite data-item="3"></cite></li>
+<li>It is a form of fuzz testing. Go has it built in, and Python (Hypothesis) and Rust (proptest) have libraries.<cite data-item="3"></cite> (Library names added by Claude: <a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/">claude.dev</a>)</li>
+</ul>
+
+<h2>When is it worth it?</h2>
+<ul>
+<li>Use it when a rule must always hold and unit tests would need hundreds of cases.<cite data-item="3"></cite></li>
+<li>Good targets: serializers, core logic, file moves and migrations between languages or designs.<cite data-item="3"></cite></li>
+<li>Smoke tests of user flows are enough for much of an app.<cite data-item="3"></cite></li>
+</ul>
+
+<h2>How do you use it with agents?</h2>
+<ul>
+<li>Name property testing in the testing or review skill, so the agent reaches for it. A test pyramid skill helps it choose the test level.<cite data-item="3"></cite></li>
+<li>Why: it is cheaper and more rigorous than asking a model to imagine every case.<cite data-item="3"></cite></li>
+<li>Turn each failure into a unit test, then run the property again.<cite data-item="3"></cite></li>
+<li>Keep property tests for regression testing. Watch CI time, and move large runs out of CI if needed.<cite data-item="3"></cite></li>
+<li>Test-driven development matters more: found failures give the agent a target.<cite data-item="3"></cite></li>
+<li>Teams that build a software factory can require this before a pull request.<cite data-item="3"></cite></li>
+</ul>
+<p>For event order, see <a href="model-checking-and-proofs.html">model checking and proofs</a>.</p>
+
+<h2>Key terms</h2>
+<dl>
+<dt>Formal verification</dt><dd>Checks of code or a design against stated rules.</dd>
+<dt>Test coverage</dt><dd>The share of behaviour that tests exercise.</dd>
+<dt>Unit test</dt><dd>A test of one small part with chosen inputs.</dd>
+<dt>End-to-end test</dt><dd>A test of a whole user flow.</dd>
+<dt>Computer use</dt><dd>An agent that operates the app's screen.</dd>
+<dt>Smoke test</dt><dd>A quick check that main paths work.</dd>
+<dt>Test pyramid</dt><dd>A guide to how many tests belong at each level.</dd>
+<dt>Test-driven development</dt><dd>Write the failing test before the code.</dd>
+<dt>Regression testing</dt><dd>Checks that old behaviour still works.</dd>
+<dt>Software factory</dt><dd>A pipeline where agents build and check code.</dd>
+<dt>Static type system</dt><dd>Types checked before the program runs.</dd>
+<dt>Property testing</dt><dd>Tests of a rule against generated inputs.</dd>
+<dt>Invariant</dt><dd>A rule that must always be true.</dd>
+<dt>Round trip</dt><dd>Convert, convert back, and expect the original.</dd>
+<dt>Serializer</dt><dd>Code that converts data to a stored form.</dd>
+<dt>fast-check</dt><dd>A property testing library for JavaScript and TypeScript.</dd>
+<dt>Counterexample</dt><dd>An input that breaks the rule.</dd>
+<dt>Shrinking</dt><dd>Reduction of a failing input to a small one.</dd>
+<dt>Fuzz testing</dt><dd>Tests with large numbers of generated inputs.</dd>
+</dl>
+
+<h2>What is still missing</h2>
+<ul>
+<li>How do you write generators for structured domain data?</li>
+<li>How do you stop an agent from weakening a property to make it pass?</li>
+</ul>
+</article>

@@ -1,0 +1,91 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a transformer produces text</title>
+<style>
+body { margin:0; background:#fbfaf8; color:#1c1c1e; font:17px/1.65 system-ui,sans-serif;
+       display:grid; grid-template-columns:260px minmax(0,70ch); gap:4rem; justify-content:center; padding:3rem; }
+nav { position:sticky; top:3rem; align-self:start; max-height:calc(100vh - 6rem); overflow:auto; font-size:.85rem; line-height:1.45; }
+nav a { display:block; padding:.2rem 0; }
+nav a.here { color:#1c1c1e; font-weight:600; }
+nav b { display:block; margin:1.25rem 0 .25rem; }
+nav .area { color:#6b6b70; text-transform:uppercase; font-size:.72rem; letter-spacing:.06em; margin-top:.6rem; }
+a { color:#1f5fbf; text-decoration:none; }
+h1 { font-size:2rem; line-height:1.2; margin:.25rem 0 1rem; }
+h2 { font-size:1.3rem; margin:2.5rem 0 .5rem; }
+li { margin:.4rem 0; }
+dt { font-weight:600; margin-top:.6rem; }
+dd { margin:0; }
+figure { margin:2rem 0; }
+svg { width:100%; height:auto; }
+sup a { padding:0 .1em; }
+.lede { font-size:1.15rem; color:#3a3a3f; }
+.meta { color:#6b6b70; font-size:.85rem; }
+@media (max-width:850px) { body { display:block; padding:1.5rem; } nav { position:static; } }
+</style>
+<nav><a href="index.html">Home</a><a href="glossary.html">Glossary</a><a href="../later.html">Look later</a><b>AI &amp; ML</b><div class="area">LLM inference</div><a href="how-a-transformer-runs.html" class="here">How a transformer produces text</a><a href="long-context-and-serving-cost.html">Long context and serving cost</a><a href="mixture-of-experts.html">Mixture of experts</a><div class="area">LLM training</div><a href="distillation.html">Distillation</a><a href="how-an-llm-is-trained.html">How a large language model is trained</a><a href="rl-and-fine-tuning.html">RL and fine-tuning</a><div class="area">Strategy</div><a href="open-models-and-strategy.html">Open models, closed models and where AI is going</a><b>Software engineering</b><div class="area">Testing</div><a href="model-checking-and-proofs.html">Model checking and proofs</a><a href="property-testing.html">Property testing and rules that must always hold</a><b>On this page</b><a href="#what-happens-at-inference">What happens at inference?</a><a href="#why-attention">Why attention?</a><a href="#what-is-the-kv-cache">What is the KV cache?</a><a href="#what-is-in-a-layer">What is in a layer?</a><a href="#key-terms">Key terms</a><a href="#what-is-still-missing">What is still missing</a><a href="#sources">Sources</a></nav>
+<main><p class="meta">AI &amp; ML › LLM inference · 2 min read</p>
+<h1>How a transformer produces text</h1>
+<p class="lede">A model writes one token at a time. Attention lets each new token look at all earlier tokens.</p>
+
+<figure>
+<svg viewBox="0 0 680 100" role="img" aria-label="Tokens go through repeated attention and MLP layers to a probability for the next token">
+  <g fill="#fff" stroke="#d8d4cc"><rect x="1" y="22" width="130" height="56" rx="8"/><rect x="183" y="22" width="314" height="56" rx="8"/><rect x="549" y="22" width="130" height="56" rx="8"/></g>
+  <g stroke="#6b6b70" fill="none"><path d="M138 50h38m-7-5 7 5-7 5"/><path d="M504 50h38m-7-5 7 5-7 5"/></g>
+  <g font-family="system-ui" text-anchor="middle" font-size="13" fill="#1c1c1e"><text x="66" y="55">Embeddings</text><text x="340" y="47">(Attention → MLP) × many layers</text><text x="340" y="66" fill="#6b6b70">shared residual stream</text><text x="614" y="55">Next token</text></g>
+</svg>
+</figure>
+
+<h2 id="what-happens-at-inference">What happens at inference?</h2>
+<ul>
+<li>Inference is a series of forward passes with no weight update.<sup><a href="#sources">1</a></sup></li>
+<li>It is autoregressive: each output token joins the input for the next pass.<sup><a href="#sources">1</a></sup></li>
+<li>Sampling chooses the token from the probabilities. It is often not the most likely token.<sup><a href="#sources">1</a></sup></li>
+<li>Weights are the fixed model. Activations are the intermediate values for one input.<sup><a href="#sources">1</a></sup></li>
+</ul>
+
+<h2 id="why-attention">Why attention?</h2>
+<ul>
+<li>A recurrent neural network (RNN) squeezes the whole past into one fixed hidden state.<sup><a href="#sources">1</a></sup>
+  <ul><li>Problem: a long text, such as six books, must lose information.<sup><a href="#sources">1</a></sup></li></ul></li>
+<li>Attention keeps information for every earlier token, and lets the model choose what is relevant.<sup><a href="#sources">1</a></sup></li>
+</ul>
+
+<h2 id="what-is-the-kv-cache">What is the KV cache?</h2>
+<ul>
+<li>It is the stored state of earlier tokens, the transformer's form of a hidden state.<sup><a href="#sources">1</a></sup></li>
+<li>Why: to compute it again for every new token is expensive. Each new token appends to it.<sup><a href="#sources">1</a></sup></li>
+<li>It grows with length. See <a href="long-context-and-serving-cost.html">long context and serving cost</a>.</li>
+</ul>
+
+<h2 id="what-is-in-a-layer">What is in a layer?</h2>
+<ul>
+<li>A transformer stacks attention and MLP blocks that write to a shared residual stream.<sup><a href="#sources">1</a></sup></li>
+<li>Attention moves information between tokens. The MLP does much of the computation and knowledge storage.<sup><a href="#sources">1</a></sup></li>
+<li>A dense transformer uses its whole MLP for every token. Compare <a href="mixture-of-experts.html">mixture of experts</a>.<sup><a href="#sources">1</a></sup></li>
+<li>In paper diagrams, the boxes are matrix operations and the arrows carry activations.<sup><a href="#sources">1</a></sup></li>
+<li>⚠ The source says softmax was the old activation function between layers. That is wrong. Softmax turns scores into probabilities, in attention and at the output. Layers use functions such as ReLU or GELU. (Added by Claude: <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>)</li>
+</ul>
+
+<h2 id="key-terms">Key terms</h2>
+<dl>
+<dt>Inference</dt><dd>The use of a trained model to produce output.</dd>
+<dt>Autoregressive</dt><dd>Each output feeds the next step.</dd>
+<dt>Sampling</dt><dd>A random choice that follows the probabilities.</dd>
+<dt>Activations</dt><dd>Values that the model computes for a given input.</dd>
+<dt>Recurrent neural network</dt><dd>An older sequence model with a fixed-size memory.</dd>
+<dt>Hidden state</dt><dd>What a sequence model remembers about the past.</dd>
+<dt>Transformer</dt><dd>The model design built on attention.</dd>
+<dt>Attention</dt><dd>A way for one token to take information from earlier tokens.</dd>
+<dt>KV cache</dt><dd>Stored keys and values of earlier tokens.</dd>
+<dt>MLP</dt><dd>A plain feed-forward network block.</dd>
+<dt>Residual stream</dt><dd>The running vector that each block reads and adds to.</dd>
+<dt>Dense transformer</dt><dd>A transformer with no expert routing.</dd>
+</dl>
+
+<h2 id="what-is-still-missing">What is still missing</h2>
+<ul>
+<li>How are keys, queries and values computed?</li>
+<li>How does a model know the order of tokens?</li>
+</ul>
+<h2 id="sources">Sources</h2><ol><li><a href="source-1.html">Head of Model Training: A Primer On Key Concepts In AI Research | Charlie O&#x27;Neill</a> <span class="meta">· Solid</span></li></ol></main>

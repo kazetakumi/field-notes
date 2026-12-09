@@ -1,0 +1,51 @@
+<article data-domain="ai-ml" data-area="LLM inference" data-summary="Why context windows stop growing, and how cost shapes model size.">
+<h1>Long context and serving cost</h1>
+<p class="lede">A longer input costs much more than its length suggests. The same cost pressure decides how large a lab makes a model.</p>
+
+<h2>What limits the context window?</h2>
+<ul>
+<li>In theory a transformer accepts any length. In practice cost and data limit the context window.<cite data-item="1"></cite></li>
+<li>Attention cost grows with the square of the length.<cite data-item="1"></cite></li>
+<li>A large KV cache is slow to move from memory to the GPU.<cite data-item="1"></cite></li>
+<li>Very long training texts are rare. A book is about 100,000 tokens.<cite data-item="1"></cite>
+  <ul><li>Training starts at short lengths and rises. Little of it uses the longest length.<cite data-item="1"></cite></li></ul></li>
+<li>Better hardware must outrun a quadratic cost, which is hard.<cite data-item="1"></cite></li>
+<li>A longer window can force a smaller model for the same cost.<cite data-item="1"></cite></li>
+<li>Price steps by length hint at where cost rises, and at the KV cache size per token.<cite data-item="1"></cite></li>
+</ul>
+
+<h2>What reduces the pressure?</h2>
+<ul>
+<li>FlashAttention divides attention into tiles that fit the GPU's fast memory.<cite data-item="1"></cite>
+  <ul><li>⚠ Memory becomes linear in length. Compute stays quadratic. It also does not remove the cost to load the KV cache.</li></ul></li>
+<li>Compaction: summarise the conversation and continue from the summary. RL taught models to summarise well.<cite data-item="1"></cite></li>
+</ul>
+
+<h2>Why are models smaller than they could be?</h2>
+<ul>
+<li>Labs train a smaller model for longer than the scaling laws call optimal.<cite data-item="1"></cite>
+  <ul><li>Why: the model is cheaper to serve to users.<cite data-item="1"></cite></li>
+  <li>Why: RL needs many rollouts, and each is cheaper on a small model.<cite data-item="1"></cite></li></ul></li>
+<li>A lab can improve its RL setup on small fast models first, then run it on large ones.<cite data-item="1"></cite></li>
+</ul>
+
+<h2>Where is inference engineering open?</h2>
+<ul>
+<li>Today one inference engine serves many model designs.<cite data-item="1"></cite></li>
+<li>Coding agents may make it practical to write an engine for each new model, for example in Rust.<cite data-item="1"></cite></li>
+</ul>
+
+<h2>Key terms</h2>
+<dl>
+<dt>Context window</dt><dd>The number of tokens that a model can use at once.</dd>
+<dt>FlashAttention</dt><dd>A memory-efficient way to compute exact attention.</dd>
+<dt>Compaction</dt><dd>Replacement of old context with a summary.</dd>
+<dt>Inference engine</dt><dd>The software that runs a trained model.</dd>
+</dl>
+
+<h2>What is still missing</h2>
+<ul>
+<li>Which attention designs avoid the quadratic cost, and what do they lose?</li>
+<li>How does prompt caching change the price of long context?</li>
+</ul>
+</article>

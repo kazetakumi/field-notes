@@ -1,0 +1,96 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model checking and proofs</title>
+<style>
+body { margin:0; background:#fbfaf8; color:#1c1c1e; font:17px/1.65 system-ui,sans-serif;
+       display:grid; grid-template-columns:260px minmax(0,70ch); gap:4rem; justify-content:center; padding:3rem; }
+nav { position:sticky; top:3rem; align-self:start; max-height:calc(100vh - 6rem); overflow:auto; font-size:.85rem; line-height:1.45; }
+nav a { display:block; padding:.2rem 0; }
+nav a.here { color:#1c1c1e; font-weight:600; }
+nav b { display:block; margin:1.25rem 0 .25rem; }
+nav .area { color:#6b6b70; text-transform:uppercase; font-size:.72rem; letter-spacing:.06em; margin-top:.6rem; }
+a { color:#1f5fbf; text-decoration:none; }
+h1 { font-size:2rem; line-height:1.2; margin:.25rem 0 1rem; }
+h2 { font-size:1.3rem; margin:2.5rem 0 .5rem; }
+li { margin:.4rem 0; }
+dt { font-weight:600; margin-top:.6rem; }
+dd { margin:0; }
+figure { margin:2rem 0; }
+svg { width:100%; height:auto; }
+sup a { padding:0 .1em; }
+.lede { font-size:1.15rem; color:#3a3a3f; }
+.meta { color:#6b6b70; font-size:.85rem; }
+@media (max-width:850px) { body { display:block; padding:1.5rem; } nav { position:static; } }
+</style>
+<nav><a href="index.html">Home</a><a href="glossary.html">Glossary</a><a href="../later.html">Look later</a><b>AI &amp; ML</b><div class="area">LLM inference</div><a href="how-a-transformer-runs.html">How a transformer produces text</a><a href="long-context-and-serving-cost.html">Long context and serving cost</a><a href="mixture-of-experts.html">Mixture of experts</a><div class="area">LLM training</div><a href="distillation.html">Distillation</a><a href="how-an-llm-is-trained.html">How a large language model is trained</a><a href="rl-and-fine-tuning.html">RL and fine-tuning</a><div class="area">Strategy</div><a href="open-models-and-strategy.html">Open models, closed models and where AI is going</a><b>Software engineering</b><div class="area">Testing</div><a href="model-checking-and-proofs.html" class="here">Model checking and proofs</a><a href="property-testing.html">Property testing and rules that must always hold</a><b>On this page</b><a href="#when-is-sampling-not-enough">When is sampling not enough?</a><a href="#how-does-tla-work">How does TLA+ work?</a><a href="#how-does-bend-work">How does Bend work?</a><a href="#can-you-use-tools-that-you-cannot-read">Can you use tools that you cannot read?</a><a href="#key-terms">Key terms</a><a href="#what-is-still-missing">What is still missing</a><a href="#sources">Sources</a></nav>
+<main><p class="meta">Software engineering › Testing · 3 min read</p>
+<h1>Model checking and proofs</h1>
+<p class="lede">Sampling can miss the one bad case. Model checking tries every case in a model. A proof shows that a rule holds from the way the code is written.</p>
+
+<figure>
+<svg viewBox="0 0 680 100" role="img" aria-label="Rigor and cost rise from property testing to model checking to proof">
+  <g fill="#fff" stroke="#d8d4cc"><rect x="1" y="12" width="196" height="76" rx="8"/><rect x="242" y="12" width="196" height="76" rx="8"/><rect x="483" y="12" width="196" height="76" rx="8"/></g>
+  <g stroke="#6b6b70" fill="none"><path d="M205 50h27m-7-5 7 5-7 5"/><path d="M446 50h27m-7-5 7 5-7 5"/></g>
+  <g font-family="system-ui" text-anchor="middle"><g font-size="15" font-weight="600" fill="#1c1c1e"><text x="99" y="45">Property testing</text><text x="340" y="45">Model checking</text><text x="581" y="45">Proof</text></g><g font-size="12" fill="#6b6b70"><text x="99" y="67">samples inputs</text><text x="340" y="67">all states of a model</text><text x="581" y="67">all inputs, stated laws</text></g></g>
+</svg>
+</figure>
+
+<h2 id="when-is-sampling-not-enough">When is sampling not enough?</h2>
+<ul>
+<li><a href="property-testing.html">Property testing</a> can sample event sequences, but the next sample can be the bad one.<sup><a href="#sources">1</a></sup></li>
+<li>Upgrade for critical systems where order matters: sync services, race conditions, core infrastructure.<sup><a href="#sources">1</a></sup></li>
+<li>AWS used TLA+ on S3.<sup><a href="#sources">1</a></sup></li>
+</ul>
+
+<h2 id="how-does-tla-work">How does TLA+ work?</h2>
+<ul>
+<li>You describe the system and its rules in a separate language (a <code>.tla</code> file). The checker needs Java.<sup><a href="#sources">1</a></sup></li>
+<li>This is model checking: it walks the graph of all states, as in breadth-first search.<sup><a href="#sources">1</a></sup></li>
+<li>⚠ It is exhaustive only within the limits that you set, such as the number of clients and files.</li>
+<li>Example: a local-first file sync app must create a conflict file and never overwrite unseen edits. The check found that a push obeyed this, but a pull overwrote local changes.<sup><a href="#sources">1</a></sup></li>
+<li>Poor fit: a serializer, because documents are hard to model as a few actions.<sup><a href="#sources">1</a></sup></li>
+<li>⚠ Model drift: TLA+ checks your model, not your code. The two can differ. CI with agents can help to compare them.<sup><a href="#sources">1</a></sup></li>
+<li>Alternatives named: Quint (newer syntax) and everystate (no Java, said to be faster).<sup><a href="#sources">1</a></sup></li>
+</ul>
+
+<h2 id="how-does-bend-work">How does Bend work?</h2>
+<ul>
+<li>You write three things: the implementation, the laws and a proof. A checker accepts the code only if the proof holds.<sup><a href="#sources">1</a></sup></li>
+<li>It compiles to JavaScript that the app can run, so there is no model drift.<sup><a href="#sources">1</a></sup></li>
+<li>Example: when a file moves, its image folder must stay linked. The proof exposed paths with spaces and special characters that broke.<sup><a href="#sources">1</a></sup></li>
+<li>⚠ A proof covers only the laws that you wrote.</li>
+<li>⚠ The source says the checker uses Lean. The project formalises its core in Lean, and says the normal checker has no proof. (Added by Claude: <a href="https://github.com/HigherOrderCO/bend2-mirror">Bend 2 mirror</a>)</li>
+<li>It is experimental: a new language and slower builds. Use it for critical code only.<sup><a href="#sources">1</a></sup></li>
+</ul>
+
+<h2 id="can-you-use-tools-that-you-cannot-read">Can you use tools that you cannot read?</h2>
+<ul>
+<li>Agents can write these specifications and summarise the failures.<sup><a href="#sources">1</a></sup></li>
+<li>Speaker's view: if an afternoon finds a few real bugs, it was worth it.<sup><a href="#sources">1</a></sup></li>
+<li>⚠ If you cannot read the rule, you cannot confirm that it says what you mean. (Added by Claude)</li>
+</ul>
+
+<h2 id="key-terms">Key terms</h2>
+<dl>
+<dt>TLA+</dt><dd>A language to specify systems and their rules.</dd>
+<dt>Model checking</dt><dd>A search of all states of a model for a rule violation.</dd>
+<dt>Breadth-first search</dt><dd>A graph search that visits near nodes first.</dd>
+<dt>Race condition</dt><dd>A bug that depends on the order of events.</dd>
+<dt>Local-first</dt><dd>Each client keeps its own copy of the data and syncs later.</dd>
+<dt>Conflict file</dt><dd>A second copy that keeps both edits.</dd>
+<dt>Quint</dt><dd>A specification language related to TLA+.</dd>
+<dt>everystate</dt><dd>A tool named as a faster alternative to TLA+.</dd>
+<dt>Model drift</dt><dd>The model no longer matches the code.</dd>
+<dt>Lean</dt><dd>A language and checker for mathematical proofs.</dd>
+<dt>Bend</dt><dd>A programming language with proof checks.</dd>
+<dt>Laws</dt><dd>The rules that Bend code must satisfy.</dd>
+<dt>Proof</dt><dd>A checked argument that a rule holds for all inputs.</dd>
+</dl>
+
+<h2 id="what-is-still-missing">What is still missing</h2>
+<ul>
+<li>How large can a TLA+ model be before the check is too slow?</li>
+<li>How do teams keep specifications current?</li>
+</ul>
+<h2 id="linked">Linked from</h2><ul><li><a href="property-testing.html">Property testing and rules that must always hold</a></li></ul><h2 id="sources">Sources</h2><ol><li><a href="source-3.html">Formal verification for coding agents: a complete guide | Warp</a> <span class="meta">· Solid</span></li></ol></main>

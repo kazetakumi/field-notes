@@ -3,19 +3,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Look later</title>
 <style>
-body { margin:0; background:#fbfaf8; color:#1c1c1e; font:16px/1.6 system-ui,sans-serif;
-       display:grid; grid-template-columns:260px minmax(0,70ch); gap:4rem; padding:3rem; }
-nav { position:sticky; top:3rem; align-self:start; max-height:calc(100vh - 6rem); overflow:auto; }
-nav a { display:block; padding:.25rem 0; font-size:.9rem; }
-nav b { display:block; margin-top:1rem; }
+body { margin:0; background:#fbfaf8; color:#1c1c1e; font:17px/1.65 system-ui,sans-serif;
+       display:grid; grid-template-columns:260px minmax(0,70ch); gap:4rem; justify-content:center; padding:3rem; }
+nav { position:sticky; top:3rem; align-self:start; max-height:calc(100vh - 6rem); overflow:auto; font-size:.85rem; line-height:1.45; }
+nav a { display:block; padding:.2rem 0; }
+nav a.here { color:#1c1c1e; font-weight:600; }
+nav b { display:block; margin:1.25rem 0 .25rem; }
+nav .area { color:#6b6b70; text-transform:uppercase; font-size:.72rem; letter-spacing:.06em; margin-top:.6rem; }
 a { color:#1f5fbf; text-decoration:none; }
-h1 { margin-top:0; }
-article { border-top:1px solid #e4e1da; padding:1.5rem 0; }
-article p { margin:.25rem 0; }
-h2 { margin:0; font-size:1.15rem; }
+h1 { font-size:2rem; line-height:1.2; margin:.25rem 0 1rem; }
+h2 { font-size:1.3rem; margin:2.5rem 0 .5rem; }
+li { margin:.4rem 0; }
+dt { font-weight:600; margin-top:.6rem; }
+dd { margin:0; }
+figure { margin:2rem 0; }
+svg { width:100%; height:auto; }
+sup a { padding:0 .1em; }
+.lede { font-size:1.15rem; color:#3a3a3f; }
 .meta { color:#6b6b70; font-size:.85rem; }
-.caveat { border-left:3px solid #b7791f; padding-left:.75rem; font-size:.95rem; }
-@media (max-width:800px) { body { display:block; padding:1.5rem; } nav { position:static; } }
+@media (max-width:850px) { body { display:block; padding:1.5rem; } nav { position:static; } }
 </style>
-<nav><b>Look later (0)</b></nav>
-<main><h1>Look later</h1><p>Nothing is open.</p></main>
+<nav><a href="notes/index.html">Notes</a><b>Look later (1)</b><a href="#i3">Formal verification for coding agents: a complete guide | Warp</a></nav>
+<main><h1>Look later</h1><h2 id="i3">Formal verification for coding agents: a complete guide | Warp</h2><p class="meta">#3 · 2026-12-09 · Solid · <a href="https://www.youtube.com/watch?v=V549brOY5ow">source</a></p><p>Warp webinar: let coding agents verify work with rules instead of single test cases. Covers static types, property testing (fast-check), model checking (TLA+) and proof languages (Bend), and when each is worth the cost.</p><p><b>Why later:</b> Property tests on core logic can change how you verify agent-written code.</p></main>

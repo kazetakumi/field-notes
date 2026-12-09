@@ -1,0 +1,62 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixture of experts</title>
+<style>
+body { margin:0; background:#fbfaf8; color:#1c1c1e; font:17px/1.65 system-ui,sans-serif;
+       display:grid; grid-template-columns:260px minmax(0,70ch); gap:4rem; justify-content:center; padding:3rem; }
+nav { position:sticky; top:3rem; align-self:start; max-height:calc(100vh - 6rem); overflow:auto; font-size:.85rem; line-height:1.45; }
+nav a { display:block; padding:.2rem 0; }
+nav a.here { color:#1c1c1e; font-weight:600; }
+nav b { display:block; margin:1.25rem 0 .25rem; }
+nav .area { color:#6b6b70; text-transform:uppercase; font-size:.72rem; letter-spacing:.06em; margin-top:.6rem; }
+a { color:#1f5fbf; text-decoration:none; }
+h1 { font-size:2rem; line-height:1.2; margin:.25rem 0 1rem; }
+h2 { font-size:1.3rem; margin:2.5rem 0 .5rem; }
+li { margin:.4rem 0; }
+dt { font-weight:600; margin-top:.6rem; }
+dd { margin:0; }
+figure { margin:2rem 0; }
+svg { width:100%; height:auto; }
+sup a { padding:0 .1em; }
+.lede { font-size:1.15rem; color:#3a3a3f; }
+.meta { color:#6b6b70; font-size:.85rem; }
+@media (max-width:850px) { body { display:block; padding:1.5rem; } nav { position:static; } }
+</style>
+<nav><a href="index.html">Home</a><a href="glossary.html">Glossary</a><a href="../later.html">Look later</a><b>AI &amp; ML</b><div class="area">LLM inference</div><a href="how-a-transformer-runs.html">How a transformer produces text</a><a href="long-context-and-serving-cost.html">Long context and serving cost</a><a href="mixture-of-experts.html" class="here">Mixture of experts</a><div class="area">LLM training</div><a href="distillation.html">Distillation</a><a href="how-an-llm-is-trained.html">How a large language model is trained</a><a href="rl-and-fine-tuning.html">RL and fine-tuning</a><div class="area">Strategy</div><a href="open-models-and-strategy.html">Open models, closed models and where AI is going</a><b>Software engineering</b><div class="area">Testing</div><a href="model-checking-and-proofs.html">Model checking and proofs</a><a href="property-testing.html">Property testing and rules that must always hold</a><b>On this page</b><a href="#why">Why?</a><a href="#how">How?</a><a href="#what-does-it-cost">What does it cost?</a><a href="#key-terms">Key terms</a><a href="#what-is-still-missing">What is still missing</a><a href="#sources">Sources</a></nav>
+<main><p class="meta">AI &amp; ML › LLM inference · 1 min read</p>
+<h1>Mixture of experts</h1>
+<p class="lede">A mixture-of-experts model holds many MLP blocks but runs only a few for each token. It trades memory for capacity.</p>
+
+<h2 id="why">Why?</h2>
+<ul>
+<li>A bigger MLP stores more knowledge, but every token must pay for all of it.<sup><a href="#sources">1</a></sup></li>
+<li>Much of that knowledge is unrelated: a sports fact and Python syntax rarely matter together.<sup><a href="#sources">1</a></sup></li>
+</ul>
+
+<h2 id="how">How?</h2>
+<ul>
+<li>Each layer has many expert MLPs and a small router.<sup><a href="#sources">1</a></sup></li>
+<li>The router sends each token to a few experts. It learns this by backpropagation.<sup><a href="#sources">1</a></sup></li>
+<li>"Experts" by subject is a simple picture, not how they really divide.<sup><a href="#sources">1</a></sup></li>
+</ul>
+
+<h2 id="what-does-it-cost">What does it cost?</h2>
+<ul>
+<li>All experts must stay in memory, because any token can need any of them.<sup><a href="#sources">1</a></sup></li>
+<li>Large models need sharding across GPUs and nodes, and the results must be combined. This adds delay.<sup><a href="#sources">1</a></sup></li>
+<li>So research and infrastructure merge. Speaker's example: DeepSeek designs the architecture together with its hardware.<sup><a href="#sources">1</a></sup></li>
+</ul>
+
+<h2 id="key-terms">Key terms</h2>
+<dl>
+<dt>Mixture of experts</dt><dd>A model that runs only some of its MLP blocks for each token.</dd>
+<dt>Router</dt><dd>The part that chooses experts for a token.</dd>
+<dt>Sharding</dt><dd>To split a model across devices.</dd>
+</dl>
+
+<h2 id="what-is-still-missing">What is still missing</h2>
+<ul>
+<li>How is the load kept even across experts?</li>
+</ul>
+<h2 id="linked">Linked from</h2><ul><li><a href="how-a-transformer-runs.html">How a transformer produces text</a></li></ul><h2 id="sources">Sources</h2><ol><li><a href="source-1.html">Head of Model Training: A Primer On Key Concepts In AI Research | Charlie O&#x27;Neill</a> <span class="meta">· Solid</span></li></ol></main>

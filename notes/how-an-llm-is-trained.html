@@ -1,0 +1,127 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a large language model is trained</title>
+<style>
+body { margin:0; background:#fbfaf8; color:#1c1c1e; font:17px/1.65 system-ui,sans-serif;
+       display:grid; grid-template-columns:260px minmax(0,70ch); gap:4rem; justify-content:center; padding:3rem; }
+nav { position:sticky; top:3rem; align-self:start; max-height:calc(100vh - 6rem); overflow:auto; font-size:.85rem; line-height:1.45; }
+nav a { display:block; padding:.2rem 0; }
+nav a.here { color:#1c1c1e; font-weight:600; }
+nav b { display:block; margin:1.25rem 0 .25rem; }
+nav .area { color:#6b6b70; text-transform:uppercase; font-size:.72rem; letter-spacing:.06em; margin-top:.6rem; }
+a { color:#1f5fbf; text-decoration:none; }
+h1 { font-size:2rem; line-height:1.2; margin:.25rem 0 1rem; }
+h2 { font-size:1.3rem; margin:2.5rem 0 .5rem; }
+li { margin:.4rem 0; }
+dt { font-weight:600; margin-top:.6rem; }
+dd { margin:0; }
+figure { margin:2rem 0; }
+svg { width:100%; height:auto; }
+sup a { padding:0 .1em; }
+.lede { font-size:1.15rem; color:#3a3a3f; }
+.meta { color:#6b6b70; font-size:.85rem; }
+@media (max-width:850px) { body { display:block; padding:1.5rem; } nav { position:static; } }
+</style>
+<nav><a href="index.html">Home</a><a href="glossary.html">Glossary</a><a href="../later.html">Look later</a><b>AI &amp; ML</b><div class="area">LLM inference</div><a href="how-a-transformer-runs.html">How a transformer produces text</a><a href="long-context-and-serving-cost.html">Long context and serving cost</a><a href="mixture-of-experts.html">Mixture of experts</a><div class="area">LLM training</div><a href="distillation.html">Distillation</a><a href="how-an-llm-is-trained.html" class="here">How a large language model is trained</a><a href="rl-and-fine-tuning.html">RL and fine-tuning</a><div class="area">Strategy</div><a href="open-models-and-strategy.html">Open models, closed models and where AI is going</a><b>Software engineering</b><div class="area">Testing</div><a href="model-checking-and-proofs.html">Model checking and proofs</a><a href="property-testing.html">Property testing and rules that must always hold</a><b>On this page</b><a href="#1-pre-training-predict-the-next-token">1. Pre-training: predict the next token</a><a href="#how-one-training-step-works">How one training step works</a><a href="#supervised-learning-and-reinforcement-learning">Supervised learning and reinforcement learning</a><a href="#2-mid-training-show-the-model-how-to-work">2. Mid-training: show the model how to work</a><a href="#3-post-training-let-it-try-then-grade-it">3. Post-training: let it try, then grade it</a><a href="#where-new-data-comes-from">Where new data comes from</a><a href="#key-terms">Key terms</a><a href="#what-is-still-missing">What is still missing</a><a href="#sources">Sources</a></nav>
+<main><p class="meta">AI &amp; ML › LLM training · 4 min read</p>
+<h1>How a large language model is trained</h1>
+<p class="lede">A model first learns what text looks like. Then it sees examples of good work. Last, it does tasks itself and gets a grade.</p>
+
+<figure>
+<svg viewBox="0 0 680 110" role="img" aria-label="Pre-training, then mid-training, then post-training">
+  <g fill="#fff" stroke="#d8d4cc"><rect x="1" y="10" width="196" height="88" rx="8"/><rect x="242" y="10" width="196" height="88" rx="8"/><rect x="483" y="10" width="196" height="88" rx="8"/></g>
+  <g stroke="#6b6b70" fill="none"><path d="M205 54h27m-7-5 7 5-7 5"/><path d="M446 54h27m-7-5 7 5-7 5"/></g>
+  <g font-family="system-ui" text-anchor="middle">
+    <g font-size="15" font-weight="600" fill="#1c1c1e"><text x="99" y="43">Pre-training</text><text x="340" y="43">Mid-training</text><text x="581" y="43">Post-training</text></g>
+    <g font-size="12" fill="#6b6b70"><text x="99" y="66">Predict internet text</text><text x="99" y="83">learns knowledge</text><text x="340" y="66">Predict agent traces</text><text x="340" y="83">learns how work looks</text><text x="581" y="66">Attempt tasks, get graded</text><text x="581" y="83">learns to succeed</text></g>
+  </g>
+</svg>
+</figure>
+
+<h2 id="1-pre-training-predict-the-next-token">1. Pre-training: predict the next token</h2>
+<ul>
+<li>The idea is that intelligence is compression: to predict a speaker well, you must model the speaker.<sup><a href="#sources">1</a></sup></li>
+<li>The model reads internet text and guesses the next token.<sup><a href="#sources">1</a></sup>
+  <ul><li>Why it works: a better guess needs facts and reasoning, so emergent capabilities appear.<sup><a href="#sources">1</a></sup></li></ul></li>
+<li>Scaling laws predict prediction quality from data, compute and model size.<sup><a href="#sources">1</a></sup></li>
+<li>A token can be part of a word, so a fixed vocabulary can spell any text. (Added by Claude: <a href="https://arxiv.org/abs/1508.07909">Sennrich et al.</a>)</li>
+<li>What is still wrong: the model can continue your question instead of answering it.<sup><a href="#sources">1</a></sup></li>
+</ul>
+
+<h2 id="how-one-training-step-works">How one training step works</h2>
+<ul>
+<li>The model is a stack of matrices with non-linearity functions between them. The numbers in them are the weights.<sup><a href="#sources">1</a></sup></li>
+<li>Tokens become vectors, called embeddings.<sup><a href="#sources">1</a></sup></li>
+<li>Forward pass: the model gives a probability to each possible next token.<sup><a href="#sources">1</a></sup></li>
+<li>Backward pass: backpropagation uses the chain rule to find how each weight must move.<sup><a href="#sources">1</a></sup>
+  <ul><li>Example: the model gives "dog" 80% and "cat" 10%, but the text says "cat". The weights move so that "cat" becomes more likely.<sup><a href="#sources">1</a></sup></li>
+  <li>⚠ The source says Hinton essentially invented backpropagation. Hinton and co-authors made it popular in 1986. Others described the method earlier.</li></ul></li>
+<li>Speaker's view: the core algorithms are old. Hardware was the limit.<sup><a href="#sources">1</a></sup></li>
+<li>The model code (often PyTorch) defines the forward pass. The weights are random at first, and load at run time later.<sup><a href="#sources">1</a></sup></li>
+</ul>
+
+<h2 id="supervised-learning-and-reinforcement-learning">Supervised learning and reinforcement learning</h2>
+<ul>
+<li>Supervised learning gives the correct next token at every position. Pre-training and mid-training use it.<sup><a href="#sources">1</a></sup></li>
+<li>Reinforcement learning (RL) gives only a score for the whole attempt.<sup><a href="#sources">1</a></sup></li>
+</ul>
+
+<h2 id="2-mid-training-show-the-model-how-to-work">2. Mid-training: show the model how to work</h2>
+<ul>
+<li>The model trains on agentic traces: records of a model that works through tasks.<sup><a href="#sources">1</a></sup></li>
+<li>Why: it is a bridge. Without it, an internet-trained model must jump straight to hard tasks.<sup><a href="#sources">1</a></sup></li>
+</ul>
+
+<h2 id="3-post-training-let-it-try-then-grade-it">3. Post-training: let it try, then grade it</h2>
+<ul>
+<li>The first form was RLHF (reinforcement learning from human feedback), which made ChatGPT an assistant.<sup><a href="#sources">1</a></sup>
+  <ul><li>People compared two answers. A reward model learned their preference and graded at scale.<sup><a href="#sources">1</a></sup></li></ul></li>
+<li>Today the model attempts many tasks, and good attempts become more likely. See <a href="rl-and-fine-tuning.html">RL and fine-tuning</a>.<sup><a href="#sources">1</a></sup></li>
+<li>RL moved to verifiable domains, such as code and maths.<sup><a href="#sources">1</a></sup>
+  <ul><li>Why: humans are too slow and expensive to grade hundreds of millions of attempts.<sup><a href="#sources">1</a></sup></li>
+  <li>The generator-verifier gap: a task can be hard to solve if it is easy to check. Example: a Lean formalization checks a proof of an open maths problem.<sup><a href="#sources">1</a></sup></li></ul></li>
+<li>⚠ The source says post-training uses 4 to 10 times the compute of pre-training. Second-hand estimates range from about 2 times (<a href="https://startupfortune.com/ai-labs-are-now-spending-more-compute-teaching-models-to-think-than-to-learn/">Epoch</a>) to 8 times (<a href="https://officechai.com/ai/while-share-of-inference-has-held-steady-over-the-last-2-years-pre-training-compute-has-moved-to-post-training-semi-analysis/">SemiAnalysis</a>, partly projected).</li>
+</ul>
+
+<h2 id="where-new-data-comes-from">Where new data comes from</h2>
+<ul>
+<li>Labs buy data that is not on the public internet.<sup><a href="#sources">1</a></sup></li>
+<li>Labs add synthetic data that they select with care.<sup><a href="#sources">1</a></sup>
+  <ul><li>Example: a model spends many tokens on a maths problem. The next model trains on the useful results and does not derive them again.<sup><a href="#sources">1</a></sup></li>
+  <li>⚠ Early careless synthetic data caused mode collapse: output with too little variety.<sup><a href="#sources">1</a></sup></li></ul></li>
+</ul>
+
+<h2 id="key-terms">Key terms</h2>
+<dl>
+<dt>Compression</dt><dd>A short model of data that can predict it.</dd>
+<dt>Pre-training</dt><dd>Next-token training on a very large body of text.</dd>
+<dt>Mid-training</dt><dd>Supervised training on task traces, before RL.</dd>
+<dt>Post-training</dt><dd>Training after pre-training, now mainly RL.</dd>
+<dt>Scaling laws</dt><dd>Rules that predict model quality from data, compute and size.</dd>
+<dt>Emergent capabilities</dt><dd>Skills that appear without direct training for them.</dd>
+<dt>RLHF</dt><dd>RL that uses human preferences as the signal.</dd>
+<dt>Reward model</dt><dd>A model that predicts which answer people prefer.</dd>
+<dt>Agentic traces</dt><dd>Records of a model that does a task step by step.</dd>
+<dt>Verifiable domains</dt><dd>Tasks where a machine can check the result.</dd>
+<dt>Generator-verifier gap</dt><dd>It is easier to check an answer than to produce it.</dd>
+<dt>Lean formalization</dt><dd>A maths proof written so that the Lean language can check it.</dd>
+<dt>Synthetic data</dt><dd>Training data that a model produced.</dd>
+<dt>Mode collapse</dt><dd>A loss of variety in model output.</dd>
+<dt>Supervised learning</dt><dd>Training with the correct answer at each step.</dd>
+<dt>Reinforcement learning</dt><dd>Training with a score for each attempt.</dd>
+<dt>Forward pass</dt><dd>One calculation from input to prediction.</dd>
+<dt>Backward pass</dt><dd>The calculation of how to change each weight.</dd>
+<dt>Backpropagation</dt><dd>The chain rule applied through a neural network.</dd>
+<dt>Weights</dt><dd>The learned numbers of a model.</dd>
+<dt>Non-linearity</dt><dd>A function between matrices that lets the network model complex patterns.</dd>
+<dt>Embeddings</dt><dd>Vectors that stand for tokens.</dd>
+</dl>
+
+<h2 id="what-is-still-missing">What is still missing</h2>
+<ul>
+<li>How do labs filter and clean pre-training data?</li>
+<li>How does a lab measure that a stage worked?</li>
+<li>How does a team stop a model that cheats its grader?</li>
+</ul>
+<h2 id="sources">Sources</h2><ol><li><a href="source-1.html">Head of Model Training: A Primer On Key Concepts In AI Research | Charlie O&#x27;Neill</a> <span class="meta">· Solid</span></li></ol></main>

@@ -5,27 +5,20 @@ The goal is a high-level understanding that is readable and complete, not a deep
 This is not a software project. Do not add an app or a framework. Use the Python standard library only.
 Do not use the `code-review-graph` tools here.
 
-## Status
+## Slash commands
 
-The article design below is agreed in outline. **It is not built yet.**
+The user reads the result of `/fetch` first. Only `/keep` changes articles.
 
-| Part | State |
-|---|---|
-| Triage log (`items`, `later.html`) | Works |
-| Inventory in `items.notes` | Works, item 1 has one |
-| Articles and `scripts/build.py` | Not built |
-| `ideas`, `idea_sources` tables and `notes/` topic pages | Old design, to remove |
+| Command | File | Does |
+|---|---|---|
+| `/fetch <link>` | `.claude/commands/fetch.md` | Procedure steps 1 to 4. Then show the key points, key terms and verdict. |
+| `/keep <id>` | `.claude/commands/keep.md` | Procedure steps 5 to 7. Rebuild the pages. Report each term that is in no article. |
 
-Until the build exists, do steps 1 to 4 of the procedure. Do not add rows to `ideas`.
-
-When you build it:
-
-1. Back up `db/learnings.db`.
-2. Move all 14 ideas and their caveats into articles. Check each one.
-3. Drop `ideas` and `idea_sources`. Remove them from `schema.sql` and `log.py`. Delete the old topic pages.
-4. Delete `prototype/`. Update this section.
-
-The sample of the target format is `prototype/how-an-llm-is-trained-points.html`.
+- `/fetch` saves the source in `sources/<id>/`. It does not change an article.
+- Follow instructions after the id, for example `/keep 2, skip the career advice`.
+- An item without `/keep` stays in the log only.
+- Neither command commits or pushes.
+- Keep each command file short. It points to this file, which holds the rules.
 
 ## Procedure for each item
 
@@ -124,19 +117,26 @@ db/schema.sql        database schema, the source of truth
 db/learnings.db      SQLite database
 scripts/log.py       the only way to write to the database
 sources/<id>/        saved files for one item (screenshots, PDFs, transcript.txt)
-articles/<slug>.html article bodies, written by hand (not built yet)
-scripts/build.py     makes notes/ from articles and the database (not built yet)
+articles/<slug>.html article bodies, written by hand, the only copy of the knowledge
+scripts/build.py     makes notes/ and later.html (log.py runs it)
 notes/               generated site, start at index.html, do not edit
 later.html           generated list of open items, do not edit
 ```
 
-Each article body is an HTML fragment with `data-domain`, `data-area` and `data-summary` on the root element.
-Cite with `<cite data-item="1"></cite>`.
+Each article is an HTML fragment. Copy the shape of an existing one:
 
-`build.py` makes the index, domain pages, navigation, source lists, backlinks and one glossary page.
+- Root: `<article data-domain="ai-ml" data-area="LLM training" data-summary="...">`.
+- `data-domain` is a key of `DOMAINS` in `build.py`.
+- One `<h1>` title, `<h2>` sections, Key terms as `<dl><dt>term</dt><dd>meaning</dd></dl>`.
+- Cite with `<cite data-item="1"></cite>`. Link another article with `href="<slug>.html"`.
+- Do not write a Sources section. The build adds it.
+
+`build.py` makes the index, navigation, source pages, backlinks and one glossary page.
 It also reports each inventory term that appears in no article.
 
 ## Commands
+
+Rebuild after you change an article: `python3 -I scripts/build.py`
 
 Add an item. Keep the quotes on `'EOF'`.
 

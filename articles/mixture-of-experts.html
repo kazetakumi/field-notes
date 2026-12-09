@@ -1,0 +1,36 @@
+<article data-domain="ai-ml" data-area="LLM inference" data-summary="More model capacity at a similar compute cost per token.">
+<h1>Mixture of experts</h1>
+<p class="lede">A mixture-of-experts model holds many MLP blocks but runs only a few for each token. It trades memory for capacity.</p>
+
+<h2>Why?</h2>
+<ul>
+<li>A bigger MLP stores more knowledge, but every token must pay for all of it.<cite data-item="1"></cite></li>
+<li>Much of that knowledge is unrelated: a sports fact and Python syntax rarely matter together.<cite data-item="1"></cite></li>
+</ul>
+
+<h2>How?</h2>
+<ul>
+<li>Each layer has many expert MLPs and a small router.<cite data-item="1"></cite></li>
+<li>The router sends each token to a few experts. It learns this by backpropagation.<cite data-item="1"></cite></li>
+<li>"Experts" by subject is a simple picture, not how they really divide.<cite data-item="1"></cite></li>
+</ul>
+
+<h2>What does it cost?</h2>
+<ul>
+<li>All experts must stay in memory, because any token can need any of them.<cite data-item="1"></cite></li>
+<li>Large models need sharding across GPUs and nodes, and the results must be combined. This adds delay.<cite data-item="1"></cite></li>
+<li>So research and infrastructure merge. Speaker's example: DeepSeek designs the architecture together with its hardware.<cite data-item="1"></cite></li>
+</ul>
+
+<h2>Key terms</h2>
+<dl>
+<dt>Mixture of experts</dt><dd>A model that runs only some of its MLP blocks for each token.</dd>
+<dt>Router</dt><dd>The part that chooses experts for a token.</dd>
+<dt>Sharding</dt><dd>To split a model across devices.</dd>
+</dl>
+
+<h2>What is still missing</h2>
+<ul>
+<li>How is the load kept even across experts?</li>
+</ul>
+</article>

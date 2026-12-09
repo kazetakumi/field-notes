@@ -3,19 +3,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes</title>
 <style>
-body { margin:0; background:#fbfaf8; color:#1c1c1e; font:16px/1.6 system-ui,sans-serif;
-       display:grid; grid-template-columns:260px minmax(0,70ch); gap:4rem; padding:3rem; }
-nav { position:sticky; top:3rem; align-self:start; max-height:calc(100vh - 6rem); overflow:auto; }
-nav a { display:block; padding:.25rem 0; font-size:.9rem; }
-nav b { display:block; margin-top:1rem; }
+body { margin:0; background:#fbfaf8; color:#1c1c1e; font:17px/1.65 system-ui,sans-serif;
+       display:grid; grid-template-columns:260px minmax(0,70ch); gap:4rem; justify-content:center; padding:3rem; }
+nav { position:sticky; top:3rem; align-self:start; max-height:calc(100vh - 6rem); overflow:auto; font-size:.85rem; line-height:1.45; }
+nav a { display:block; padding:.2rem 0; }
+nav a.here { color:#1c1c1e; font-weight:600; }
+nav b { display:block; margin:1.25rem 0 .25rem; }
+nav .area { color:#6b6b70; text-transform:uppercase; font-size:.72rem; letter-spacing:.06em; margin-top:.6rem; }
 a { color:#1f5fbf; text-decoration:none; }
-h1 { margin-top:0; }
-article { border-top:1px solid #e4e1da; padding:1.5rem 0; }
-article p { margin:.25rem 0; }
-h2 { margin:0; font-size:1.15rem; }
+h1 { font-size:2rem; line-height:1.2; margin:.25rem 0 1rem; }
+h2 { font-size:1.3rem; margin:2.5rem 0 .5rem; }
+li { margin:.4rem 0; }
+dt { font-weight:600; margin-top:.6rem; }
+dd { margin:0; }
+figure { margin:2rem 0; }
+svg { width:100%; height:auto; }
+sup a { padding:0 .1em; }
+.lede { font-size:1.15rem; color:#3a3a3f; }
 .meta { color:#6b6b70; font-size:.85rem; }
-.caveat { border-left:3px solid #b7791f; padding-left:.75rem; font-size:.95rem; }
-@media (max-width:800px) { body { display:block; padding:1.5rem; } nav { position:static; } }
+@media (max-width:850px) { body { display:block; padding:1.5rem; } nav { position:static; } }
 </style>
-<nav><a href="index.html">Index</a><b>Topics</b><a href="training.html">Training (3)</a><a href="architecture-inference.html">Architecture and inference (5)</a><a href="distillation.html">Distillation (2)</a><a href="rl-finetuning.html">RL and fine-tuning (3)</a><a href="strategy.html">Strategy (1)</a><b>Sources</b><a href="item-1.html">Head of Model Training: A Primer On Key Concepts In AI Research | Charlie O&#x27;Neill</a></nav>
-<main><h1>Notes</h1><article><h2><a href="training.html">Training</a></h2><p class="meta">3 ideas</p></article><article><h2><a href="architecture-inference.html">Architecture and inference</a></h2><p class="meta">5 ideas</p></article><article><h2><a href="distillation.html">Distillation</a></h2><p class="meta">2 ideas</p></article><article><h2><a href="rl-finetuning.html">RL and fine-tuning</a></h2><p class="meta">3 ideas</p></article><article><h2><a href="strategy.html">Strategy</a></h2><p class="meta">1 ideas</p></article></main>
+<nav><a href="index.html">Home</a><a href="glossary.html">Glossary</a><a href="../later.html">Look later</a><b>AI &amp; ML</b><div class="area">LLM inference</div><a href="how-a-transformer-runs.html">How a transformer produces text</a><a href="long-context-and-serving-cost.html">Long context and serving cost</a><a href="mixture-of-experts.html">Mixture of experts</a><div class="area">LLM training</div><a href="distillation.html">Distillation</a><a href="how-an-llm-is-trained.html">How a large language model is trained</a><a href="rl-and-fine-tuning.html">RL and fine-tuning</a><div class="area">Strategy</div><a href="open-models-and-strategy.html">Open models, closed models and where AI is going</a><b>Software engineering</b><div class="area">Testing</div><a href="model-checking-and-proofs.html">Model checking and proofs</a><a href="property-testing.html">Property testing and rules that must always hold</a></nav>
+<main><h1>Notes</h1><h2>AI &amp; ML</h2><ul><li><a href="distillation.html">Distillation</a><div class="meta">How one model learns from another, or from itself.</div></li><li><a href="how-a-transformer-runs.html">How a transformer produces text</a><div class="meta">Inference, attention and the state that a transformer keeps.</div></li><li><a href="how-an-llm-is-trained.html">How a large language model is trained</a><div class="meta">The stages from raw text to a model that completes tasks.</div></li><li><a href="long-context-and-serving-cost.html">Long context and serving cost</a><div class="meta">Why context windows stop growing, and how cost shapes model size.</div></li><li><a href="mixture-of-experts.html">Mixture of experts</a><div class="meta">More model capacity at a similar compute cost per token.</div></li><li><a href="open-models-and-strategy.html">Open models, closed models and where AI is going</a><div class="meta">When to train your own model, and where the field is going.</div></li><li><a href="rl-and-fine-tuning.html">RL and fine-tuning</a><div class="meta">What each method changes in a model, and what it can damage.</div></li></ul><h2>Software engineering</h2><ul><li><a href="model-checking-and-proofs.html">Model checking and proofs</a><div class="meta">TLA+ for event order, and proof languages such as Bend.</div></li><li><a href="property-testing.html">Property testing and rules that must always hold</a><div class="meta">State a rule, and let a tool search for inputs that break it.</div></li></ul></main>

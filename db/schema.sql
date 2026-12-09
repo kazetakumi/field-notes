@@ -17,18 +17,3 @@ CREATE TABLE IF NOT EXISTS items (
   raw_text       TEXT,  -- original pasted text
   notes          TEXT
 );
-
--- One idea is stored once. Each source that mentions it adds a row in idea_sources.
-CREATE TABLE IF NOT EXISTS ideas (
-  id     INTEGER PRIMARY KEY,
-  topic  TEXT NOT NULL,  -- key of TOPICS in scripts/log.py
-  text   TEXT NOT NULL,
-  caveat TEXT            -- error, dispute or limit of the claim
-);
-
-CREATE TABLE IF NOT EXISTS idea_sources (
-  idea_id    INTEGER NOT NULL REFERENCES ideas(id),
-  item_id    INTEGER NOT NULL REFERENCES items(id),
-  at_seconds INTEGER,    -- position in a video, if known
-  PRIMARY KEY (idea_id, item_id)
-);

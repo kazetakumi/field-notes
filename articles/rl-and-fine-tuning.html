@@ -1,0 +1,59 @@
+<article data-domain="ai-ml" data-area="LLM training" data-summary="What each method changes in a model, and what it can damage.">
+<h1>RL and fine-tuning</h1>
+<p class="lede">Supervised fine-tuning tells a model what to say. Reinforcement learning tells it only how well it did. This difference decides what the model gains and what it loses.</p>
+
+<h2>What is an RL environment?</h2>
+<ul>
+<li>It is a task plus a grader.<cite data-item="1"></cite>
+  <ul><li>It can be a prompt, files, tool definitions and a sandbox.<cite data-item="1"></cite></li>
+  <li>The grader can be a test, or a second model that judges the answer.<cite data-item="1"></cite></li></ul></li>
+<li>Good environments are expensive, because a person must design the task and the grader.<cite data-item="1"></cite></li>
+<li>A rollout is one generated attempt at a task.<cite data-item="1"></cite></li>
+</ul>
+
+<h2>Why does system design affect learning?</h2>
+<ul>
+<li>RL works best on-policy: the rollouts come from the current model.<cite data-item="1"></cite></li>
+<li>A long rollout can take hours. The model changes in that time, so the rollout is stale (off-policy).<cite data-item="1"></cite></li>
+<li>The team must choose: discard stale rollouts, or learn from them and accept worse learning.<cite data-item="1"></cite></li>
+</ul>
+
+<h2>What is supervised fine-tuning?</h2>
+<ul>
+<li>It has the same mechanism as pre-training, on narrower data.<cite data-item="1"></cite></li>
+</ul>
+
+<h2>Why does a model forget?</h2>
+<ul>
+<li>Catastrophic forgetting: a narrow fine-tune makes other skills worse. Example: tune on medicine, and coding degrades.<cite data-item="1"></cite>
+  <ul><li>Why: to copy a teacher moves a finished model strongly into a narrow range.<cite data-item="1"></cite></li></ul></li>
+<li>Pre-training does not forget in this way, because it trains on everything together.<cite data-item="1"></cite></li>
+<li>RL causes little forgetting.<cite data-item="1"></cite>
+  <ul><li>⚠ The speaker's explanation (RL moves the weights very little and draws out existing capability) is not a proven result.</li></ul></li>
+</ul>
+
+<h2>Which problem is still open?</h2>
+<ul>
+<li>RL is weak at new knowledge, because the model learns only from tokens that it samples.<cite data-item="1"></cite></li>
+<li>Supervised fine-tuning adds knowledge but is destructive.<cite data-item="1"></cite></li>
+<li>Continual learning needs both, without forgetting.<cite data-item="1"></cite></li>
+</ul>
+
+<h2>Key terms</h2>
+<dl>
+<dt>RL environment</dt><dd>A task with a way to score attempts.</dd>
+<dt>Grader</dt><dd>The part that scores an attempt.</dd>
+<dt>Rollout</dt><dd>One generated attempt at a task.</dd>
+<dt>On-policy</dt><dd>Learning from the current model's own attempts.</dd>
+<dt>Off-policy</dt><dd>Learning from data that the current model did not produce.</dd>
+<dt>Supervised fine-tuning</dt><dd>Next-token training on a chosen, narrow data set.</dd>
+<dt>Catastrophic forgetting</dt><dd>Loss of old skills during new training.</dd>
+<dt>Continual learning</dt><dd>To learn over time and keep earlier skills.</dd>
+</dl>
+
+<h2>What is still missing</h2>
+<ul>
+<li>Which graders resist cheating?</li>
+<li>How stale can a rollout be before it harms training?</li>
+</ul>
+</article>
