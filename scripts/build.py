@@ -9,6 +9,7 @@ NOTES = ROOT / "notes"
 
 DOMAINS = {
     "ai-ml": "AI & ML",
+    "agent-engineering": "Agent engineering",
     "software-engineering": "Software engineering",
     "system-design": "System design",
     "web": "Web",
